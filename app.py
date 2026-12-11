@@ -29,7 +29,8 @@ with open(CLASS_PATH, encoding="utf-8") as f:
 # --- siapkan Grad-CAM (opsional; kalau gagal, prediksi tetap jalan) ---
 GRADCAM_OK = False
 try:
-    base = next(l for l in model.layers if isinstance(l, keras.Model))
+    base = next(l for l in model.layers
+            if isinstance(l, keras.Model) and any(x.name == "out_relu" for x in l.layers))
     idx = model.layers.index(base)
     head = model.layers[idx + 1:]  # GAP -> Dropout -> Dense
     conv_out = base.get_layer("out_relu").output
