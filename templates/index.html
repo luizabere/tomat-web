@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifikasi Penyakit Daun Tomat</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root{--daun-tua:#123d29;--daun:#2f7d3b;--pucuk:#b7d96a;--tomat:#d9382a;--bunga:#f6c538;--embun:#eef6e6;--teks:#17301f;--redup:#566b5c;--garis:#cfdfc4;--hijau:var(--daun)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--teks);background-color:#dcebcb;overflow-x:hidden}
+h1,h2,h3,.diagnosis b#nama,.utama{font-family:"Bricolage Grotesque","Nunito Sans",system-ui,sans-serif}
+header{position:relative;height:370px;overflow:hidden;background:linear-gradient(180deg,#a9dbe6 0%,#d9f0dc 55%,#f3f7c9 100%)}
+.judul{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:54px 28px 0}
+h1{margin:0;font-size:clamp(28px,4.4vw,56px);line-height:1.04;letter-spacing:-.02em;color:var(--daun-tua);max-width:13.5em}
+.judul p{margin:14px 0 0;font-size:clamp(15px,1.6vw,19px);max-width:30em;line-height:1.5}
+.matahari{position:absolute;left:56%;top:30px;width:90px;height:90px;border-radius:50%;background:#ffe58a;box-shadow:0 0 0 18px #ffeb9d66,0 0 0 40px #fff3b83d;animation:napas 6s ease-in-out infinite}
+.bukit{position:absolute;left:0;bottom:0;width:100%;height:150px}
+.sulur{position:absolute;right:max(0px,calc(50% - 720px));top:0;width:min(48vw,620px);height:350px;z-index:1}
+.batang{fill:none;stroke:#3f7a32;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tumbuh 1.8s ease-out forwards}
+.mekar{animation:mekar .9s cubic-bezier(.3,1.5,.5,1) both}
+.goyang{animation:goyang 5s ease-in-out infinite alternate}
+.buah{fill:#8fbf3f;animation:matang 2.6s 2s ease forwards}
+.proto{position:relative;z-index:3;background:var(--daun-tua);color:#eaf5dd;text-align:center;font-size:13px;padding:9px 16px}
+.proto b{color:var(--bunga)}
+main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(230px,.75fr) 1.3fr 1.3fr;gap:22px;max-width:1400px;margin:0 auto;padding:30px 22px 70px;align-items:start}
+section{padding:22px;min-width:0;border-radius:22px}
+section.info{background:var(--daun-tua);color:#e9f3dd}
+section.masukan{background:#fff;border-radius:22px 70px 22px 22px;box-shadow:0 18px 40px -22px #123d2999}
+section.keluaran{background:#f8fcf3f2;border:1px solid var(--garis)}
+h2{font-size:24px;margin:0 0 18px;letter-spacing:-.01em}
+h3{font-size:16px;margin:20px 0 8px}
+p{margin:4px 0;line-height:1.5}
+hr{border:0;border-top:1px dashed #ffffff33;margin:18px 0}
+label.cek{display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--pucuk);flex:none}
+select{width:100%;padding:10px;border:0;border-radius:10px;font:inherit;background:var(--embun);color:var(--teks)}
+.panduan{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:14px}
+.panduan svg{width:50px;height:50px;fill:none;stroke:var(--pucuk);stroke-width:1.5}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--embun);border-radius:999px;padding:5px;margin:0 0 16px;margin-right:26px}
+.tabs button{background:none;border:0;border-radius:999px;padding:10px 4px;font:inherit;color:var(--teks);cursor:pointer;transition:background .25s,color .25s}
+.tabs button:hover{background:#dbecc9}
+.tabs button[aria-selected=true]{background:var(--daun);color:#fff;font-weight:700}
+.drop{display:block;border:2px dashed #8fb878;border-radius:18px;background:var(--embun);padding:30px 18px;text-align:center;cursor:pointer;line-height:1.7;transition:transform .2s,background .2s}
+.drop:hover,.drop.aktif{background:#e0f0c9;border-color:var(--daun);transform:translateY(-2px)}
+.drop svg,.kosong svg{display:block;margin:0 auto 8px;width:74px;height:84px;overflow:visible}
+.sr{position:absolute;opacity:0;width:1px;height:1px}
+button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-within{outline:3px solid var(--bunga);outline-offset:2px}
+.tombol{border:2px solid var(--daun);background:#fff;color:var(--daun);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.utama{width:100%;background:var(--tomat);border-color:var(--tomat);color:#fff;font-size:19px;padding:15px;margin-top:16px;transition:transform .15s,box-shadow .2s}
+.utama:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 22px -10px var(--tomat)}
+.utama:not(:disabled):active{transform:scale(.98)}
+.utama:disabled{background:#a9b8a6;border-color:#a9b8a6;cursor:not-allowed}
+video{width:100%;border-radius:14px;background:#000;margin-bottom:8px}
+.sampel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sampel button{background:var(--embun);border:2px solid transparent;border-radius:14px;padding:6px;cursor:pointer;font:inherit;font-size:12px;color:var(--teks);transition:transform .2s,border-color .2s}
+.sampel button:hover{transform:translateY(-4px) rotate(-1deg);border-color:var(--daun)}
+.sampel canvas{width:100%;display:block;border-radius:9px;margin-bottom:4px}
+.pratinjau{margin-top:16px;text-align:center}
+.bingkai{position:relative;max-width:350px;margin:0 auto;overflow:hidden;border-radius:16px;border:3px dashed var(--daun);animation:muncul .45s cubic-bezier(.3,1.4,.5,1)}
+#roi{display:block;width:100%;aspect-ratio:1}
+.pemindai{position:absolute;left:0;right:0;top:-35%;height:35%;opacity:0;background:linear-gradient(180deg,transparent,#d6ff7acc);border-bottom:3px solid #efffb0}
+.bingkai.pindai .pemindai{opacity:1;animation:pindai 1.1s ease-in-out infinite alternate}
+.error{color:#9c1c12;background:#fde9e6;border-radius:10px;padding:9px 12px;margin-top:10px}
+.kosong{text-align:center;color:var(--redup);padding:48px 14px;line-height:1.6}
+.spinner{width:46px;height:46px;margin:0 auto 14px;border:5px solid var(--garis);border-top-color:var(--tomat);border-radius:50%;animation:putar .8s linear infinite}
+.diagnosis{--w:var(--daun);--l:#e4f4d6;border-radius:18px;background:var(--l);border-left:10px solid var(--w);padding:16px 18px;animation:muncul .5s cubic-bezier(.3,1.4,.5,1)}
+.diagnosis[data-kelas="1"]{--w:#b26a00;--l:#fff1cf}
+.diagnosis[data-kelas="2"]{--w:#b52b1f;--l:#fde8df}
+.diagnosis.ragu{--w:#66716a;--l:#e9ede9}
+.diagnosis b#nama{display:block;font-size:28px;line-height:1.15;color:var(--w);margin:2px 0 6px}
+.skor{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:8px 10px;align-items:center;font-size:14px}
+.bar{height:14px;background:#dfe9d7;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--daun),#8cbf3c);animation:isi 1s cubic-bezier(.2,.8,.2,1)}
+.bukti{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px}
+.bukti canvas,#cam{width:100%;border-radius:12px;display:block}
+#cam{max-width:224px;margin:0 auto}
+.saran{background:#fff;border:1px solid var(--garis);border-radius:16px;margin-top:18px;padding:14px 16px}
+.saran h3{margin:0 0 8px}
+.saran ul{margin:0;padding-left:4px;list-style:none;line-height:1.5}
+.saran li{position:relative;padding-left:22px;margin:6px 0}
+.saran li::before{content:"";position:absolute;left:0;top:.35em;width:12px;height:12px;background:var(--daun);border-radius:0 100% 0 100%}
+.gugur{position:fixed;top:-60px;width:26px;height:34px;pointer-events:none;z-index:1;opacity:.6;animation:gugur linear infinite}
+@keyframes tumbuh{to{stroke-dashoffset:0}}
+@keyframes mekar{from{transform:scale(0)}}
+@keyframes goyang{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes matang{50%{fill:#f29b2c}to{fill:var(--tomat)}}
+@keyframes napas{50%{transform:scale(1.07)}}
+@keyframes muncul{from{transform:scale(.92);opacity:0}}
+@keyframes pindai{to{top:100%}}
+@keyframes isi{from{width:0}}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes gugur{to{transform:translate(120px,calc(100vh + 120px)) rotate(420deg)}}
+@media(max-width:1000px){main{grid-template-columns:1fr 1fr}main>section.info{order:3;grid-column:1/-1}.matahari{display:none}header{height:430px}.sulur{width:440px;max-width:100%;height:250px;top:auto;bottom:0;right:0}}
+@media(max-width:680px){main{grid-template-columns:1fr;padding:16px 12px 50px;gap:14px}section{padding:18px}.judul{padding:26px 18px 0}header{height:450px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.batang{stroke-dashoffset:0}.buah{fill:var(--tomat)}.gugur{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="matahari"></div>
+  <svg class="bukit" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#a9cf7c" d="M0 70C220 10 420 100 700 60S1180 0 1440 55V150H0Z"/>
+    <path fill="#6ea64d" d="M0 105C260 55 520 135 820 95S1250 65 1440 100V150H0Z"/>
+    <path fill="#dcebcb" d="M0 138C300 108 600 158 900 132S1280 118 1440 136V150H0Z"/>
+  </svg>
+  <svg class="sulur" id="sulur" viewBox="0 0 600 350" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"></svg>
+  <div class="judul">
+    <h1>Sistem Klasifikasi Penyakit Daun Tanaman Tomat</h1>
+    <p>Berbasis Pengolahan Citra Digital &amp; Transfer Learning MobileNetV2</p>
+  </div>
+</header>
+<div class="proto"><b>Prototipe akademik:</b> prediksi berasal dari model MobileNetV2 terlatih, bukan pengganti diagnosis ahli.</div>
+
+<main>
+<section class="info">
+  <h2>Info &amp; pengaturan</h2>
+  <h3>Tentang model</h3>
+  <p>Model: MobileNetV2 | Input 224×224×3</p>
+  <h3>3 kelas terlatih</h3>
+  <p>Healthy, Leaf Mold, Yellow Leaf Curl Virus</p>
+  <hr>
+  <label class="cek"><input type="checkbox" id="cekPre" checked> Tampilkan Hasil Pre-processing</label>
+  <label class="cek"><input type="checkbox" id="cekCam" checked> Tampilkan Peta Grad-CAM</label>
+  <hr>
+  <h3>Panduan foto</h3>
+  <div class="panduan">
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg><p>Foto dekat &amp; fokus</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/></svg><p>Pencahayaan terang</p></div>
+  </div>
+</section>
+
+<section class="masukan">
+  <h2>Input citra</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="upload">Upload</button>
+    <button role="tab" aria-selected="false" data-tab="kamera">Kamera</button>
+    <button role="tab" aria-selected="false" data-tab="sampel">Sampel Uji</button>
+  </div>
+  <div id="tab-upload">
+    <label class="drop" id="drop"><svg id="ikonUnggah" viewBox="-60 -140 120 145" aria-hidden="true"></svg>Seret foto daun ke sini atau <b>klik untuk memilih</b><br><small>JPG, PNG, WEBP, maks. 10 MB</small>
+      <input class="sr" type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+  </div>
+  <div id="tab-kamera" hidden>
+    <video id="video" autoplay playsinline muted></video>
+    <button class="tombol" id="buka">Nyalakan kamera</button>
+    <button class="tombol" id="jepret" hidden>Ambil foto</button>
+  </div>
+  <div id="tab-sampel" hidden>
+    <div class="sampel" id="sampel"></div>
+    <p><small>Sampel berupa gambar ilustrasi. Ganti dengan foto dari dataset.</small></p>
+  </div>
+  <div class="error" id="error" role="alert" hidden></div>
+  <div class="pratinjau" id="pratinjau" hidden>
+    <div class="bingkai" id="bingkai"><canvas id="roi" width="448" height="448" aria-label="Pratinjau citra"></canvas><div class="pemindai"></div></div>
+    <p><b>ROI</b> (potongan tengah yang dianalisis)</p>
+  </div>
+  <button class="tombol utama" id="analisis" disabled>Analisis citra</button>
+</section>
+
+<section class="keluaran" id="keluaran" aria-live="polite">
+  <h2>Hasil analisis</h2>
+  <div class="kosong" id="kosong"><svg id="ikonKosong" viewBox="-60 -140 120 145" aria-hidden="true"></svg>Belum ada hasil.<br>Pilih citra, lalu tekan <b>Analisis citra</b>.</div>
+  <div class="kosong" id="proses" hidden><div class="spinner"></div>Menganalisis citra…</div>
+  <div id="hasil" hidden>
+    <div class="diagnosis" id="kotak">
+      <p>Prediksi:</p><b id="nama"></b>
+      <p>Kategori: <b id="kategori"></b></p>
+      <p>Confidence: <b id="conf"></b></p>
+    </div>
+    <h3>Skor probabilitas</h3>
+    <div class="skor" id="skor"></div>
+    <div id="blokPre">
+      <h3>Bukti PCD: pre-processing</h3>
+      <div class="bukti">
+        <div><canvas id="c0" width="224" height="224"></canvas>Citra asli</div>
+        <div><canvas id="c1" width="224" height="224"></canvas>Resize 224×224</div>
+        <div><canvas id="c2" width="224" height="224"></canvas>Peregangan kontras (visualisasi)</div>
+      </div>
+    </div>
+    <div id="blokCam">
+      <h3>Heatmap Grad-CAM</h3>
+      <canvas id="cam" width="224" height="224"></canvas>
+    </div>
+    <div class="saran"><h3>Rekomendasi penanganan</h3><ul id="saran"></ul></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const KELAS = [
+  {nama:"HEALTHY", label:"Healthy", kategori:"Tanaman Sehat",
+   saran:["Lanjutkan pemantauan daun secara rutin","Jaga sirkulasi udara antar tanaman","Siram di pangkal tanaman, hindari membasahi daun"]},
+  {nama:"LEAF MOLD", label:"Leaf Mold", kategori:"Infeksi Jamur",
+   saran:["Pisahkan tanaman sakit bila memungkinkan","Potong dan buang daun yang terinfeksi","Kurangi kelembapan dan perbaiki sirkulasi udara","Gunakan fungisida yang sesuai menurut petunjuk label"]},
+  {nama:"YELLOW LEAF CURL VIRUS", label:"Yellow Leaf Curl Virus", kategori:"Infeksi Virus",
+   saran:["Cabut dan musnahkan tanaman terinfeksi","Kendalikan kutu kebul sebagai pembawa virus","Pasang perangkap kuning atau jaring serangga","Fungisida tidak berpengaruh terhadap virus"]}
+];
+const sumber = document.createElement("canvas"); // citra persegi yang dipilih
+sumber.width = sumber.height = 448;
+let urutanAnalisis = 0, rafAngka, timer, stream, mintaKamera = 0, urutanFile = 0;
+
+function resetHasil(){
+  urutanAnalisis++; clearTimeout(timer); cancelAnimationFrame(rafAngka); $("bingkai").classList.remove("pindai");
+  $("hasil").hidden = $("proses").hidden = true;
+  $("kosong").hidden = false;
+}
+function galat(pesan){ $("error").textContent = pesan; $("error").hidden = !pesan; }
+
+// potong tengah menjadi persegi
+function pakaiCitra(img, w, h){
+  const s = Math.min(w, h), x = sumber.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0,0,448,448);
+  x.drawImage(img, (w-s)/2, (h-s)/2, s, s, 0, 0, 448, 448);
+  $("roi").getContext("2d").drawImage(sumber, 0, 0);
+  $("pratinjau").hidden = false;
+  $("analisis").disabled = false;
+  galat(""); resetHasil();
+}
+function kosongkanCitra(){
+  $("pratinjau").hidden = true; $("analisis").disabled = true; resetHasil();
+}
+
+function muatFile(f){
+  if(!f) return;
+  const nomor = ++urutanFile;
+  const tolak = p => { kosongkanCitra(); galat(p); };
+  if(!["image/jpeg","image/png","image/webp"].includes(f.type)) return tolak("Format tidak didukung. Gunakan JPG, PNG, atau WEBP.");
+  if(f.size > 10*1024*1024) return tolak("Ukuran file melebihi 10 MB.");
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { if(nomor === urutanFile) pakaiCitra(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); };
+  img.onerror = () => { if(nomor === urutanFile) tolak("File rusak atau tidak dapat dibaca."); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+$("file").onchange = e => { muatFile(e.target.files[0]); e.target.value = ""; };
+["dragenter","dragover"].forEach(n => $("drop").addEventListener(n, e => { e.preventDefault(); $("drop").classList.add("aktif"); }));
+["dragleave","drop"].forEach(n => $("drop").addEventListener(n, e => { e.preventDefault(); $("drop").classList.remove("aktif"); }));
+$("drop").addEventListener("drop", e => muatFile(e.dataTransfer.files[0]));
+
+// Kamera
+function matikanKamera(){
+  mintaKamera++;
+  if(stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; $("video").srcObject = null;
+  $("jepret").hidden = true; $("buka").hidden = false;
+}
+$("buka").onclick = async () => {
+  const nomor = ++mintaKamera;
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    if(nomor !== mintaKamera){ s.getTracks().forEach(t => t.stop()); return; }
+    if(stream) stream.getTracks().forEach(t => t.stop());
+    stream = s; $("video").srcObject = s;
+    $("buka").hidden = true; $("jepret").hidden = false; galat("");
+  }catch(e){ galat("Kamera tidak dapat diakses. Periksa izin browser atau gunakan tab Upload."); }
+};
+$("jepret").onclick = () => {
+  const v = $("video");
+  if(v.videoWidth) pakaiCitra(v, v.videoWidth, v.videoHeight);
+};
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(t => {
+    t.setAttribute("aria-selected", t === b);
+    $("tab-" + t.dataset.tab).hidden = t !== b;
+  });
+  if(b.dataset.tab !== "kamera") matikanKamera();
+  galat("");
+});
+
+// Bentuk anak daun tomat bergerigi, pangkal di (0,0) mengarah ke atas
+function anakDaun(L, W){
+  const sisi = s => Array.from({length:13}, (_,i) => {
+    const t = (i+1)/14, gigi = i%2 ? .68 : 1.12;
+    return [s*W*Math.sin(Math.PI*Math.pow(t,.8))*gigi, -L*t - (i%2 ? 0 : L*.025)];
+  });
+  const titik = [[0,0], ...sisi(-1), [0,-L*1.06], ...sisi(1).reverse()];
+  return "M" + titik.map(p => p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L") + "Z";
+}
+// [x, y, sudut, panjang, lebar]
+const SUSUNAN = [[0,-78,0,56,22],[-3,-62,-62,46,17],[3,-62,62,46,17],[-2,-28,-74,40,15],[2,-28,74,40,15]];
+function svgDaun(warna="#3f8b35", urat="#a9d27a"){
+  return `<path d="M0 0Q4 -40 0 -80" stroke="#4d7d33" stroke-width="3.5" fill="none"/>` + SUSUNAN.map(([x,y,a,L,W]) =>
+    `<g transform="translate(${x} ${y}) rotate(${a})"><path d="${anakDaun(L,W)}" fill="${warna}"/><path d="M0 0V${-L*.9}M0 ${-L*.3}L${-W*.6} ${-L*.52}M0 ${-L*.3}L${W*.6} ${-L*.52}M0 ${-L*.56}L${-W*.45} ${-L*.74}M0 ${-L*.56}L${W*.45} ${-L*.74}" stroke="${urat}" stroke-width="1.2" fill="none"/></g>`).join("");
+}
+function hiasan(){
+  const daunDi = (x,y,a,s,d,w) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><g class="mekar" style="animation-delay:${d}s"><g class="goyang" style="animation-delay:-${d*2}s">${svgDaun(w)}</g></g></g>`;
+  const tomat = (x,y,r,d) => `<g transform="translate(${x} ${y})"><g class="mekar" style="animation-delay:${d}s"><g class="goyang" style="animation-delay:-${d}s"><path d="M0 -${r*1.7}V-${r*.7}" stroke="#4d7d33" stroke-width="4"/><ellipse class="buah" rx="${r*1.08}" ry="${r}"/><ellipse cx="-${r*.42}" cy="-${r*.36}" rx="${r*.22}" ry="${r*.14}" fill="#fff" opacity=".6"/><path fill="#3f7a32" d="M0 -${r*.62}L${r*.7} -${r*.5}L${r*.22} -${r*.8}L${r*.4} -${r*1.15}L0 -${r*.92}L-${r*.45} -${r*1.15}L-${r*.22} -${r*.8}L-${r*.72} -${r*.52}Z"/></g></g></g>`;
+  const batang = (d,w,t) => `<path class="batang" pathLength="1" d="${d}" stroke-width="${w}" style="animation-delay:${t}s"/>`;
+  $("sulur").innerHTML =
+    batang("M620 8C520 55 430 20 340 70S210 140 150 112",8,0) +
+    batang("M470 40C455 90 470 120 450 160",5,.7) + batang("M350 66C335 120 355 150 330 195",5,1) +
+    daunDi(540,40,150,1.1,.6) + daunDi(500,40,20,.75,.8,"#58a03f") + daunDi(405,45,-25,.8,1,"#4b9638") +
+    daunDi(395,50,205,1.05,1.2) + daunDi(268,102,170,1,1.4,"#58a03f") + daunDi(240,106,-35,.7,1.5) + daunDi(152,113,-100,.8,1.7,"#6aae45") +
+    tomat(450,190,31,1.4) + tomat(495,160,23,1.6) + tomat(330,224,28,1.7) + tomat(297,190,18,1.9);
+  $("ikonUnggah").innerHTML = $("ikonKosong").innerHTML = `<g class="goyang">${svgDaun()}</g>`;
+  const pola = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" opacity=".11"><g transform="translate(80 150) rotate(-32)">${svgDaun("#1f5c2c","#fff")}</g><g transform="translate(230 270) rotate(40) scale(.7)">${svgDaun("#1f5c2c","#fff")}</g></svg>`;
+  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(pola)}")`;
+  for(let i=0;i<7;i++){
+    const el = document.createElement("div");
+    el.className = "gugur"; el.setAttribute("aria-hidden","true");
+    el.style.cssText = `left:${(i*15+4)%96}%;animation-duration:${14+(i*5)%11}s;animation-delay:-${i*3.7}s`;
+    el.innerHTML = `<svg viewBox="-24 -66 48 68" width="100%" height="100%"><path d="${anakDaun(60,20)}" fill="${i%3 ? "#6aa83f" : "#a9c94a"}"/></svg>`;
+    document.body.append(el);
+  }
+}
+hiasan();
+
+// Sampel ilustrasi
+function gambarDaun(jenis){
+  const c = document.createElement("canvas"); c.width = c.height = 448;
+  const x = c.getContext("2d");
+  const latar = x.createRadialGradient(200,170,20,224,224,330);
+  latar.addColorStop(0,"#d5ddc6"); latar.addColorStop(1,"#7f8f6d");
+  x.fillStyle = latar; x.fillRect(0,0,448,448);
+  x.translate(224,430); x.scale(2.7,2.7);
+  x.strokeStyle = "#4d7a2c"; x.lineWidth = 3.5;
+  x.beginPath(); x.moveTo(0,8); x.quadraticCurveTo(4,-40,0,-80); x.stroke();
+  SUSUNAN.forEach(([px,py,a,L,W], n) => {
+    x.save(); x.translate(px,py); x.rotate(a*Math.PI/180);
+    const bentuk = new Path2D(anakDaun(L, jenis === 2 ? W*.72 : W));
+    const isi = x.createLinearGradient(-W,0,W,-L);
+    isi.addColorStop(0,"#2f6d2a"); isi.addColorStop(1,"#5c9c39");
+    x.fillStyle = isi; x.fill(bentuk);
+    x.save(); x.clip(bentuk);
+    if(jenis === 1) [[-.35,.35],[.4,.5],[-.15,.68],[.2,.25]].forEach(([bx,by],i) => {
+      const cx = bx*W, cy = -by*L - (n+i)%3*2, g = x.createRadialGradient(cx,cy,1,cx,cy,W*.42);
+      g.addColorStop(0,"#d9c646"); g.addColorStop(.55,"#c9c750cc"); g.addColorStop(1,"#c9c75000");
+      x.fillStyle = g; x.fillRect(-W*2,-L*1.2,W*4,L*1.3);
+    });
+    if(jenis === 2){ x.strokeStyle = "#e3d23d"; x.lineWidth = 6; x.stroke(bentuk); }
+    x.restore();
+    x.strokeStyle = "#a9d27a"; x.lineWidth = .9;
+    x.beginPath(); x.moveTo(0,0); x.lineTo(0,-L*.9);
+    [.3,.56].forEach(t => [-1,1].forEach(s => { x.moveTo(0,-L*t); x.lineTo(s*W*.5,-L*(t+.2)); }));
+    x.stroke(); x.restore();
+  });
+  return c;
+}
+[1,0,2].forEach(i => {
+  const c = gambarDaun(i), b = document.createElement("button");
+  b.append(c, KELAS[i].label);
+  b.onclick = () => { urutanFile++; pakaiCitra(c,448,448); };
+  $("sampel").append(b);
+});
+
+// Peregangan kontras (persentil 1-99), dihitung sungguhan
+function kontras(ctx){
+  const d = ctx.getImageData(0,0,224,224), p = d.data, hist = new Array(256).fill(0);
+  for(let i=0;i<p.length;i+=4) hist[Math.round(.299*p[i]+.587*p[i+1]+.114*p[i+2])]++;
+  const batas = f => { let n=0; for(let v=0;v<256;v++){ n+=hist[v]; if(n >= f*224*224) return v; } return 255; };
+  const lo = batas(.01), hi = Math.max(batas(.99), lo+1);
+  for(let i=0;i<p.length;i+=4) for(let k=0;k<3;k++) p[i+k] = (p[i+k]-lo)*255/(hi-lo);
+  ctx.putImageData(d,0,0);
+}
+
+// Memanggil model asli di server (Flask: POST /predict).
+// Keluaran: {prob:[Healthy, Leaf Mold, Yellow Leaf Curl Virus], cam: dataURL|null}
+async function prediksi(){
+  const blob = await new Promise(r => sumber.toBlob(r, "image/png"));
+  const fd = new FormData(); fd.append("image", blob, "daun.png");
+  const res = await fetch("/predict", {method:"POST", body:fd});
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok) throw new Error(data.error || "Server gagal memproses citra.");
+  const prob = KELAS.map(k => {
+    const i = data.classes.findIndex(c => c.toLowerCase() === k.label.toLowerCase());
+    if(i < 0) throw new Error("Nama kelas model tidak cocok dengan UI: " + k.label);
+    return data.probs[i];
+  });
+  return {prob, cam: data.gradcam};
+}
+
+function tampilkan(hasilModel){
+  $("c0").getContext("2d").drawImage(sumber,0,0,224,224);
+  const c1 = $("c1").getContext("2d"), c2 = $("c2").getContext("2d");
+  c1.drawImage(sumber,0,0,224,224);
+  c2.drawImage(sumber,0,0,224,224); kontras(c2);
+
+  const prob = hasilModel.prob;
+  const top = prob.indexOf(Math.max(...prob));
+  const ragu = prob[top] < .70; // ambang contoh, tentukan dari data validasi
+  const persen = v => (v*100).toFixed(1) + "%";
+
+  $("bingkai").classList.remove("pindai");
+  $("kotak").dataset.kelas = top;
+  $("kotak").classList.toggle("ragu", ragu);
+  $("nama").textContent = ragu ? "TIDAK DAPAT DIKENALI" : KELAS[top].nama;
+  $("kategori").textContent = ragu ? "Belum dapat ditentukan" : KELAS[top].kategori;
+  const mulai = performance.now();
+  const hitung = t => {
+    const k = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1, Math.max(0,(t-mulai)/900));
+    $("conf").textContent = persen(prob[top]*(1-Math.pow(1-k,3)));
+    if(k < 1) rafAngka = requestAnimationFrame(hitung);
+  };
+  rafAngka = requestAnimationFrame(hitung);
+  $("skor").innerHTML = KELAS.map((k,i) => `<span>${k.label} (${persen(prob[i])})</span><div class="bar"><i style="width:${prob[i]*100}%"></i></div>`).join("");
+  $("saran").innerHTML = (ragu
+    ? ["Foto ulang satu daun dari jarak dekat","Gunakan cahaya terang dan latar yang polos","Jika tetap ragu, konsultasikan dengan penyuluh pertanian"]
+    : KELAS[top].saran).map(s => `<li>${s}</li>`).join("");
+
+  const adaCam = !!hasilModel.cam;
+  $("blokCam").hidden = !adaCam || !$("cekCam").checked;
+  if(adaCam){
+    const gm = new Image();
+    gm.onload = () => $("cam").getContext("2d").drawImage(gm, 0, 0, 224, 224);
+    gm.src = hasilModel.cam;
+  }
+
+  $("proses").hidden = true; $("hasil").hidden = false;
+}
+$("analisis").onclick = async () => {
+  resetHasil(); $("kosong").hidden = true; $("proses").hidden = false;
+  $("bingkai").classList.add("pindai");
+  const nomor = urutanAnalisis, mulai = performance.now();
+  if(innerWidth <= 680) $("bingkai").scrollIntoView({block:"center", behavior:"smooth"});
+  try{
+    const data = await prediksi();
+    if(nomor !== urutanAnalisis) return; // citra diganti saat menunggu
+    timer = setTimeout(() => { tampilkan(data); if(innerWidth <= 680) $("keluaran").scrollIntoView({behavior:"smooth"}); },
+                       Math.max(0, 1000 - (performance.now() - mulai)));
+  }catch(e){
+    if(nomor !== urutanAnalisis) return;
+    resetHasil(); galat(e.message || "Terjadi kesalahan.");
+  }
+};
+$("cekPre").onchange = e => $("blokPre").hidden = !e.target.checked;
+$("cekCam").onchange = e => $("blokCam").hidden = !e.target.checked;
+</script>
+</body>
+</html>
